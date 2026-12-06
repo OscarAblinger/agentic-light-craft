@@ -5,6 +5,9 @@ import dev.ablinger.lightcraft.crop.LuxflowerBlockEntity;
 import dev.ablinger.lightcraft.crop.PetalBundles;
 import dev.ablinger.lightcraft.data.ModData;
 import dev.ablinger.lightcraft.gametest.LuxflowerGameTests;
+import dev.ablinger.lightcraft.radiance.StorageBlock;
+import dev.ablinger.lightcraft.radiance.StorageBlockEntity;
+import dev.ablinger.lightcraft.gametest.NetworkGameTests;
 import dev.ablinger.lightcraft.gametest.NetworkGameTests;
 import dev.ablinger.lightcraft.radiance.PowerNetworkManager;
 import com.klikli_dev.modonomicon.item.ModonomiconCustomItemBase;
@@ -103,6 +106,17 @@ public class LightCraft {
         .instrument(NoteBlockInstrument.BASEDRUM)
         .strength(0.4F) // mines as fast as netherrack; drops by hand
         .setId(ResourceKey.create(Registries.BLOCK, name)));
+  });
+
+  // Storage block that adds capacity to the power network.
+  // It does not tick and only reacts to link/unlink events.
+  public static final DeferredBlock<Block> STORAGE_BLOCK = BLOCKS.register("storage", name -> {
+    return new StorageBlock();
+  });
+
+  // Storage block entity: implements NetworkNode, persists node id + network id, no ticker.
+  public static final Supplier<BlockEntityType<StorageBlockEntity>> STORAGE_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("storage", name -> {
+    return new BlockEntityType<>(StorageBlockEntity::new, false, STORAGE_BLOCK.get());
   });
 
   // Lapis Lux Ingot material block. Same hand-drop reasoning as the raw block

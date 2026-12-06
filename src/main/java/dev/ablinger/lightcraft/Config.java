@@ -36,7 +36,19 @@ public class Config {
   static {
     BUILDER.pop();
     BUILDER.push("network");
-    BUILDER.push("basicTier");
+    BUILDER.push("storage");
+    BUILDER.push("basic");
+  }
+
+  /** Capacity this basic storage tier block contributes to the network pool. */
+  public static final ModConfigSpec.IntValue BASIC_STORAGE_CAPACITY = BUILDER
+      .comment("Capacity this basic storage tier block contributes to the network pool.")
+      .defineInRange("capacity", 1000, 0, Integer.MAX_VALUE);
+
+  static {
+    BUILDER.pop();
+    BUILDER.pop();
+    BUILDER.pop();
   }
 
   /** Max link distance between transport nodes (and to hubs). */
