@@ -5,9 +5,10 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 /**
  * The mod's common config, {@code lightcraft-common.toml}.
  *
- * <p>It holds exactly the power system's two categories: {@code [radiance]} for the power value
- * and its FE conversion, and {@code [network]} for topology, tiers and delivery. There is no
- * mod-name prefix because the file itself is already per-mod.
+ * <p>It holds the power system's categories: {@code [radiance]} for the power value and its FE
+ * conversion, {@code [network]} for topology and delivery, and {@code [network.storage.basic]}
+ * for storage capacity and basic tier values. There is no mod-name prefix because the file
+ * itself is already per-mod.
  *
  * <p>Java runs the static initializers below in textual order, so the {@code push()}/{@code pop()}
  * blocks bracket each category's keys exactly as they appear in the TOML file.
@@ -31,8 +32,8 @@ public class Config {
       .comment("FE per intensity of the dim anchor (#010101), the lower conversion anchor.")
       .defineInRange("dimFePerIntensity", 0.1, 0.0, 1_000_000.0);
 
-  // [network] - topology, tiers and delivery. Tier values live under [network.basicTier], so
-  // future tiers add a subcategory instead of new code.
+  // [network] - topology, tiers and delivery. Storage and tier values live under
+  // [network.storage.basic], so future tiers add a subcategory instead of new code.
   static {
     BUILDER.pop();
     BUILDER.push("network");
@@ -44,12 +45,6 @@ public class Config {
   public static final ModConfigSpec.IntValue BASIC_STORAGE_CAPACITY = BUILDER
       .comment("Capacity this basic storage tier block contributes to the network pool.")
       .defineInRange("capacity", 1000, 0, Integer.MAX_VALUE);
-
-  static {
-    BUILDER.pop();
-    BUILDER.pop();
-    BUILDER.pop();
-  }
 
   /** Max link distance between transport nodes (and to hubs). */
   public static final ModConfigSpec.IntValue BASIC_TIER_TRANSPORT_LINK_DISTANCE = BUILDER
@@ -77,6 +72,7 @@ public class Config {
       .defineInRange("maxFePerTickPerTarget", 1_000, 0, 1_000_000);
 
   static {
+    BUILDER.pop();
     BUILDER.pop();
   }
 
