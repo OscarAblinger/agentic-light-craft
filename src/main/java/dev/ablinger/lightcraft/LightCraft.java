@@ -111,12 +111,26 @@ public class LightCraft {
   // Storage block that adds capacity to the power network.
   // It does not tick and only reacts to link/unlink events.
   public static final DeferredBlock<Block> STORAGE_BLOCK = BLOCKS.register("storage", name -> {
-    return new StorageBlock();
+    return new StorageBlock(BlockBehaviour.Properties.of()
+        .mapColor(MapColor.GOLD)
+        .strength(0.4F)
+        .noOcclusion()
+        .setId(ResourceKey.create(Registries.BLOCK, name)));
   });
 
   // Storage block entity: implements NetworkNode, persists node id + network id, no ticker.
   public static final Supplier<BlockEntityType<StorageBlockEntity>> STORAGE_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("storage", name -> {
     return new BlockEntityType<>(StorageBlockEntity::new, false, STORAGE_BLOCK.get());
+  });
+
+  // Item entry for the storage block, like the ore block items above.
+  // NOTE: useBlockDescriptionPrefix() makes the BlockItem resolve its display name from
+  // "block.lightcraft.<id>" instead of the Item default "item.lightcraft.<id>", matching
+  // the other block items.
+  public static final DeferredItem<BlockItem> STORAGE_BLOCK_ITEM = ITEMS.register("storage", name -> {
+    return new BlockItem(STORAGE_BLOCK.get(), new Item.Properties()
+        .setId(ResourceKey.create(Registries.ITEM, name))
+        .useBlockDescriptionPrefix());
   });
 
   // Lapis Lux Ingot material block. Same hand-drop reasoning as the raw block
@@ -344,6 +358,8 @@ public class LightCraft {
             output.accept(RAW_LAPIS_LUX_ITEM);
             output.accept(LAPIS_LUX_INGOT_ITEM);
             output.accept(LAPIS_LUX_NUGGET_ITEM);
+            // The storage block
+            output.accept(STORAGE_BLOCK_ITEM);
             // The luxflower crop and its harvest
             output.accept(LUXFLOWER_SEEDS);
             output.accept(LUXFLOWER_PETAL);
