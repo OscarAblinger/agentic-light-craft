@@ -41,3 +41,10 @@ java -cp build/texture-gen MachineFronts \
 Note: the restyle remaps colours in place (no pixel moves or changes shape)
 and the stone background of the ore stays byte-identical. The only alpha
 change is the full-block normalization above: partial pixels become opaque.
+
+- `TransportNodeTextures.java` — draws the transport node family: the
+  seamless lapis-facet block surface (`block/transport_node.png`, opaque,
+  tiles) and the elongated crystal item icon (`item/transport_node.png`,
+  transparent background with an `outline.deep` silhouette, palette-excluded
+  for partial alpha). Regenerating must reproduce the committed PNGs
+  byte-for-byte; check with the matching categories (`blocks`, `items`).
