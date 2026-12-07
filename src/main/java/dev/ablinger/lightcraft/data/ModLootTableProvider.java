@@ -25,13 +25,14 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
 /**
- * Loot tables for the three lapis lux blocks.
+ * Loot tables for the lapis lux blocks and the transport node.
  *
  * The ore is the interesting one: it drops raw lapis lux at roughly half the
  * rate vanilla lapis ore drops lapis lazuli (uniform 2-4 against vanilla's
  * uniform 4-9), keeping lapis lux the rarer material. Silk touch yields the
  * ore block itself, and Fortune scales the drop count via vanilla's
- * {@code ore_drops} formula, exactly as it does for every other ore.
+ * {@code ore_drops} formula, exactly as it does for every other ore. The
+ * storage blocks and the transport node are plain blocks and drop themselves.
  */
 public class ModLootTableProvider extends LootTableProvider {
 
@@ -74,6 +75,9 @@ public class ModLootTableProvider extends LootTableProvider {
       // Storage blocks drop themselves, like vanilla's gold/iron blocks.
       this.dropSelf(LightCraft.LAPIS_LUX_RAW_BLOCK.get());
       this.dropSelf(LightCraft.LAPIS_LUX_INGOT_BLOCK.get());
+
+      // The transport node is a plain machine block: breaking it returns the block itself.
+      this.dropSelf(LightCraft.TRANSPORT_NODE.get());
     }
 
     @Override
@@ -81,7 +85,8 @@ public class ModLootTableProvider extends LootTableProvider {
       return List.of(
           LightCraft.LAPIS_LUX_ORE.get(),
           LightCraft.LAPIS_LUX_RAW_BLOCK.get(),
-          LightCraft.LAPIS_LUX_INGOT_BLOCK.get());
+          LightCraft.LAPIS_LUX_INGOT_BLOCK.get(),
+          LightCraft.TRANSPORT_NODE.get());
     }
   }
 }

@@ -78,6 +78,22 @@ class PowerNetworkManagerTest {
   }
 
   @Test
+  void loadedNodesAreFoundByIdUntilTheyUnregister() {
+    TestNodes.Node node = new TestNodes.Node();
+    TestNodes.Node other = new TestNodes.Node();
+
+    manager.registerNode(node);
+    assertSame(node, manager.nodeById(node.nodeId()));
+
+    // Unregistering another instance with the same id must not remove the live one.
+    manager.unregisterNode(other);
+    assertSame(node, manager.nodeById(node.nodeId()));
+
+    manager.unregisterNode(node);
+    assertNull(manager.nodeById(node.nodeId()));
+  }
+
+  @Test
   void mergingDropsTheAbsorbedNetworkFromTheSavedData() {
     PowerNetwork first = manager.create();
     PowerNetwork second = manager.create();

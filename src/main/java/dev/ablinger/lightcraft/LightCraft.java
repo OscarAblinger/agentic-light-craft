@@ -9,6 +9,7 @@ import dev.ablinger.lightcraft.radiance.StorageBlock;
 import dev.ablinger.lightcraft.radiance.StorageBlockEntity;
 import dev.ablinger.lightcraft.gametest.NetworkGameTests;
 import dev.ablinger.lightcraft.gametest.NetworkGameTests;
+import dev.ablinger.lightcraft.gametest.TransportNodeGameTests;
 import dev.ablinger.lightcraft.radiance.PowerNetworkManager;
 import com.klikli_dev.modonomicon.item.ModonomiconCustomItemBase;
 import dev.ablinger.lightcraft.gametest.PocketDimensionGameTests;
@@ -18,6 +19,8 @@ import dev.ablinger.lightcraft.pocket.PocketDimensionExitBlock;
 import dev.ablinger.lightcraft.pocket.PocketDimensionItem;
 import dev.ablinger.lightcraft.pocket.PocketDimensionUpgradeItem;
 import dev.ablinger.lightcraft.pocket.PocketDimensions;
+import dev.ablinger.lightcraft.radiance.TransportNodeBlock;
+import dev.ablinger.lightcraft.radiance.TransportNodeBlockEntity;
 import com.mojang.serialization.Codec;
 import java.util.LinkedHashMap;
 import java.util.Locale;
@@ -309,9 +312,30 @@ public class LightCraft {
     }
   }
 
+  // The transport node conduit: a floating crystal that stores the network's links. It is
+  // deliberately not a full cube and has no ticker (see TransportNodeBlock).
+  public static final DeferredBlock<TransportNodeBlock> TRANSPORT_NODE = BLOCKS.register("transport_node", name -> {
+    return new TransportNodeBlock(BlockBehaviour.Properties.of()
+        .mapColor(MapColor.LAPIS)
+        .instrument(NoteBlockInstrument.CHIME)
+        .sound(SoundType.GLASS)
+        .strength(0.3F) // mines quickly and drops by hand, like the storage blocks
+        .noOcclusion()
+        .setId(ResourceKey.create(Registries.BLOCK, name)));
+  });
+
+  public static final DeferredItem<BlockItem> TRANSPORT_NODE_ITEM = ITEMS.register("transport_node", name -> {
+    return new BlockItem(TRANSPORT_NODE.get(), new Item.Properties()
+        .setId(ResourceKey.create(Registries.ITEM, name))
+        .useBlockDescriptionPrefix());
+  });
+
   // Block entity of the luxflower, counting the daybreaks the crop witnessed
   public static final Supplier<BlockEntityType<LuxflowerBlockEntity>> LUXFLOWER_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("luxflower",
       () -> new BlockEntityType<>(LuxflowerBlockEntity::new, false, LUXFLOWER.get()));
+
+  public static final Supplier<BlockEntityType<TransportNodeBlockEntity>> TRANSPORT_NODE_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("transport_node",
+      () -> new BlockEntityType<>(TransportNodeBlockEntity::new, false, TRANSPORT_NODE.get()));
 
   // Metadata of a luxflower seed: how many daybreaks the crop it came from witnessed
   public static final Supplier<DataComponentType<Integer>> SUNCHARGE = DATA_COMPONENT_TYPES.register("suncharge",
@@ -343,6 +367,16 @@ public class LightCraft {
   public static final Supplier<Consumer<GameTestHelper>> POCKET_CUBE_EXPANSION = TEST_FUNCTIONS.register("pocket_cube_expansion",
       () -> PocketDimensionGameTests::pocketCubeExpansion);
 
+  // Game tests of the transport node: placement, NBT persistence, removal and the absent ticker
+  public static final Supplier<Consumer<GameTestHelper>> TRANSPORT_NODE_PLACE_BREAK = TEST_FUNCTIONS.register("transport_node_place_break",
+      () -> TransportNodeGameTests::transportNodePlaceBreakAndPersist);
+
+  public static final Supplier<Consumer<GameTestHelper>> TRANSPORT_NODE_REMOVAL_UNLINKS = TEST_FUNCTIONS.register("transport_node_removal_unlinks",
+      () -> TransportNodeGameTests::transportNodeRemovalAutoUnlinks);
+
+  public static final Supplier<Consumer<GameTestHelper>> TRANSPORT_NODE_NO_TICKER = TEST_FUNCTIONS.register("transport_node_no_ticker",
+      () -> TransportNodeGameTests::transportNodeHasNoTicker);
+
   // The mod's own creative tab, holding every block and item of LightCraft
   public static final Supplier<CreativeModeTab> LIGHTCRAFT_TAB = CREATIVE_MODE_TABS.register("lightcraft",
       () -> CreativeModeTab.builder()
@@ -373,6 +407,8 @@ public class LightCraft {
             for (DeferredItem<PocketDimensionUpgradeItem> upgrade : POCKET_DIMENSION_UPGRADES.values()) {
               output.accept(upgrade);
             }
+            // The power network conduit
+            output.accept(TRANSPORT_NODE_ITEM);
           })
           .build());
 
