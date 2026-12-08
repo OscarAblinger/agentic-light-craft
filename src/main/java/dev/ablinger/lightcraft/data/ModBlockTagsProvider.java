@@ -34,7 +34,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         .add(
             LightCraft.LAPIS_LUX_ORE.get(),
             LightCraft.LAPIS_LUX_RAW_BLOCK.get(),
-            LightCraft.LAPIS_LUX_INGOT_BLOCK.get());
+            LightCraft.LAPIS_LUX_INGOT_BLOCK.get(),
+            LightCraft.TRANSPORT_NODE.get());
 
     // No needs_stone_tool / needs_iron_tool entry: the ore is intentionally
     // harvestable with a wooden pickaxe.

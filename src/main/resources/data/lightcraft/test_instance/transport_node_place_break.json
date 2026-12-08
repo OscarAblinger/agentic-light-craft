@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "lightcraft:transport_node_place_break",
+  "max_ticks": 40,
+  "required": true,
+  "setup_ticks": 0,
+  "structure": "lightcraft:luxflower_test_area",
+  "sky_access": true
+}
