@@ -2,13 +2,11 @@ package dev.ablinger.lightcraft.radiance;
 
 import java.util.ArrayList;
 import java.util.Iterator;
-import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.UUID;
 import net.minecraft.server.level.ServerLevel;
 
 /**
@@ -30,14 +28,6 @@ public final class PowerNetworkManager {
   /** The networks waiting for their allocation this tick, in rotation order. */
   private final Set<PowerNetwork> active = new LinkedHashSet<>();
 
-  /**
-   * The nodes whose block entities are loaded, keyed by their stable UUID. Links persist only
-   * peer UUIDs, so this registry is how a node finds the live block entity of a peer - to
-   * unlink it when the node is broken, for example. Unloaded nodes are deliberately absent;
-   * their links stay in their NBT and are rebuilt from it when the chunk loads again.
-   */
-  private final Map<UUID, NetworkNode> loadedNodes = new LinkedHashMap<>();
-
   PowerNetworkManager(PowerNetworkSavedData data) {
     this.data = data;
     // The networks loaded from disk need their driver back.
@@ -54,31 +44,6 @@ public final class PowerNetworkManager {
   /** The network of the given id, or {@code null} when no node of it has loaded. */
   public PowerNetwork network(NetworkId id) {
     return data.networks().get(id);
-  }
-
-  /**
-   * Registers a node whose block entity just loaded, so its peers can find it by UUID.
-   *
-   * @see #nodeById(UUID)
-   */
-  public void registerNode(NetworkNode node) {
-    Objects.requireNonNull(node, "node");
-    loadedNodes.put(node.nodeId(), node);
-  }
-
-  /**
-   * Forgets a node whose block entity unloaded or was removed. Only the given instance is
-   * removed: a block entity that replaced it for the same UUID stays registered.
-   */
-  public void unregisterNode(NetworkNode node) {
-    Objects.requireNonNull(node, "node");
-    loadedNodes.remove(node.nodeId(), node);
-  }
-
-  /** The loaded node with the given stable UUID, or {@code null} when it is not loaded. */
-  public NetworkNode nodeById(UUID nodeId) {
-    Objects.requireNonNull(nodeId, "nodeId");
-    return loadedNodes.get(nodeId);
   }
 
   /**

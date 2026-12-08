@@ -2,7 +2,6 @@
   "values": [
     "lightcraft:lapis_lux_ore",
     "lightcraft:raw_lapis_lux_block",
-    "lightcraft:lapis_lux_ingot_block",
-    "lightcraft:transport_node"
+    "lightcraft:lapis_lux_ingot_block"
   ]
 }

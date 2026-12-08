@@ -42,9 +42,6 @@ public class ModLanguageProvider extends AbstractModonomiconLanguageProvider {
     this.add("item.lightcraft.lapis_lux_nugget", "Lapis Lux Nugget");
     this.add("block.lightcraft.lapis_lux_ingot_block", "Lapis Lux Ingot Block");
 
-    // Transport node
-    this.add("block.lightcraft.transport_node", "Transport Node");
-
     // Luxflower
     this.add("block.lightcraft.luxflower", "Luxflower");
     this.add("item.lightcraft.luxflower_seeds", "Luxflower Seeds");
