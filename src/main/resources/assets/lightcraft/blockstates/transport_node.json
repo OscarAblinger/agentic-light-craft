@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": { "model": "lightcraft:block/transport_node" }
+  }
+}
