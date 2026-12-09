@@ -26,6 +26,12 @@ sourceSets.main.resources {
     exclude("src/generated/**/.cache") // datagen cache files
 }
 
+// Developer utilities live in their own source set (src/util/java). They compile against
+// Minecraft, NeoForge and the mod, but are never packaged into the mod jar.
+sourceSets {
+    util
+}
+
 repositories {
     // Add here additional repositories if required by some of the dependencies below.
 
@@ -150,6 +156,10 @@ neoForge {
         enable()
         testedMod = mods.lightcraft
     }
+
+    // Developer utilities live in their own source set and need Minecraft and NeoForge on both
+    // their compile and runtime classpaths.
+    addModdingDependenciesTo sourceSets.util
 }
 
 // Sets up a dependency configuration called 'localRuntime'.
@@ -166,6 +176,12 @@ configurations {
     // the shared run-modpack game directory.
     def modpackMods = dependencyScope('modpackMods')
     resolvable('modpackModsClasspath') { extendsFrom(modpackMods) }
+
+    // Utility source set scopes so utilities can use the mod's own classes and its dependencies
+    // (e.g. Modonomicon) without shipping anything to users.
+    utilCompileOnly.extendsFrom compileOnly
+    utilImplementation.extendsFrom implementation
+    utilRuntimeOnly.extendsFrom runtimeOnly
 }
 
 dependencies {
@@ -179,6 +195,9 @@ dependencies {
     // Modonomicon provides the in-game light book framework and is a required
     // dependency for users (see neoforge.mods.toml).
     implementation "maven.modrinth:modonomicon:${modonomicon_version_id}"
+
+    // Utilities can use the mod's own classes and resources.
+    utilImplementation sourceSets.main.output
 
     // Example mod dependency using a mod jar from ./libs with a flat dir repository
     // This maps to ./libs/coolmod-${mc_version}-${coolmod_version}.jar
@@ -249,6 +268,20 @@ tasks.named('clean') { dependsOn cleanModpackMods }
 
 tasks.named('runServerModpack') { dependsOn syncModpackMods }
 tasks.named('runClientModpack') { dependsOn syncModpackMods }
+
+// Runs a developer utility from src/util/java with Minecraft, NeoForge and the mod on the
+// classpath:
+//   ./gradlew runUtil --args="ConfigDumpUtil"
+//   ./gradlew runUtil --args="ConfigDumpUtil --format html --output build/config-report.html"
+// The first word is the utility's simple name (resolved to dev.ablinger.lightcraft.util.<name>)
+// or a fully-qualified class name (a trailing .java is ignored); the rest is forwarded to
+// the utility's main(String[]).
+tasks.register('runUtil', JavaExec) {
+    group = 'mod development'
+    description = 'Runs a developer utility from src/util/java on the game classpath.'
+    mainClass = 'dev.ablinger.lightcraft.util.UtilRunner'
+    classpath = sourceSets.util.runtimeClasspath
+}
 
 // Run the unit tests on the JUnit platform, as part of `check` and therefore `build`.
 test {
