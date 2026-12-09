@@ -479,7 +479,7 @@ public class LightCraft {
     // The budget comes from the common config, which may not have been loaded yet in exotic
     // run configs (a game test server); such a level simply shares nothing for now.
     if (event.getLevel() instanceof ServerLevel level && Config.SPEC.isLoaded()) {
-      PowerNetworkManager.get(level).tick(Config.NETWORKS_PER_TICK_BUDGET.get());
+      PowerNetworkManager.get(level).tick(Config.LIGHTNETWORK_NETWORKS_PER_TICK_BUDGET.get());
     }
   }
 }

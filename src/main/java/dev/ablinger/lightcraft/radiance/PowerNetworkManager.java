@@ -128,7 +128,7 @@ public final class PowerNetworkManager {
    * networks and puts those that declared nothing further back to sleep.
    *
    * @param budget how many networks may be processed in this tick, e.g. from the
-   *        {@code network.networksPerTickBudget} config key
+   *        {@code lightnetwork.networksPerTickBudget} config key
    */
   public void tick(int budget) {
     if (active.isEmpty() || budget <= 0) {
